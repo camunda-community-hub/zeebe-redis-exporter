@@ -1,14 +1,15 @@
 package io.zeebe.redis.testcontainers;
 
-import io.camunda.zeebe.client.ZeebeClient;
+import io.camunda.client.CamundaClient;
 import io.zeebe.containers.ZeebeContainer;
+import java.net.URI;
 import org.testcontainers.utility.DockerImageName;
 
 public class ZeebeTestContainer extends ZeebeContainer {
 
   private RedisContainer redisContainer;
 
-  private ZeebeClient zeebeClient;
+  private CamundaClient camundaClient;
 
   protected ZeebeTestContainer(RedisContainer redisContainer) {
     super(DockerImageName.parse("ghcr.io/camunda-community-hub/camunda-with-redis-exporter"));
@@ -37,15 +38,15 @@ public class ZeebeTestContainer extends ZeebeContainer {
     return container;
   }
 
-  public ZeebeClient getClient() {
-    if (zeebeClient == null) {
-      zeebeClient =
-          ZeebeClient.newClientBuilder()
-              .gatewayAddress(getExternalGatewayAddress())
-              .usePlaintext()
+  public CamundaClient getClient() {
+    if (camundaClient == null) {
+      camundaClient =
+          CamundaClient.newClientBuilder()
+              .grpcAddress(URI.create("http://" + getExternalGatewayAddress()))
+              .preferRestOverGrpc(false)
               .build();
     }
-    return zeebeClient;
+    return camundaClient;
   }
 
   @Override
@@ -60,10 +61,10 @@ public class ZeebeTestContainer extends ZeebeContainer {
 
   @Override
   public void stop() {
-    if (zeebeClient != null) {
-      zeebeClient.close();
+    if (camundaClient != null) {
+      camundaClient.close();
     }
-    zeebeClient = null;
+    camundaClient = null;
     super.stop();
     if (redisContainer != null) {
       redisContainer.stop();

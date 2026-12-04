@@ -2,7 +2,7 @@ package io.zeebe.redis;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.camunda.zeebe.client.ZeebeClient;
+import io.camunda.client.CamundaClient;
 import io.camunda.zeebe.model.bpmn.Bpmn;
 import io.camunda.zeebe.model.bpmn.BpmnModelInstance;
 import io.camunda.zeebe.protocol.record.intent.DeploymentIntent;
@@ -35,7 +35,7 @@ public class RedisUnavailabilityTest {
 
   private ZeebeRedis zeebeRedis;
 
-  private ZeebeClient client;
+  private CamundaClient client;
 
   @Container public ZeebeTestContainer zeebeContainer = ZeebeTestContainer.withDefaultConfig();
 
