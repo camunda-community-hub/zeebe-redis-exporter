@@ -88,6 +88,9 @@ message RecordMetadata {
     GLOBAL_LISTENER_BATCH = 50;
     EXPRESSION = 51;
     GLOBAL_LISTENER = 52;
+    MESSAGE_START_PROCESS_INSTANCE_REQUEST = 71;
+    MESSAGE_START_CORRELATION_KEY_LOCK_RELEASE = 73;
+    PROCESS_INSTANCE_BUSINESS_ID = 74;
   }
 
   enum RecordType {
@@ -291,6 +294,10 @@ message JobRecord {
   repeated string tags = 24;
   int64 rootProcessInstanceKey = 25;
   bool isJobToUserTaskMigration = 26;
+  int32 priority = 27;
+  string elementType = 28;
+  string businessId = 29;
+  string jobLeaseToken = 30;
 }
 
 message JobBatchRecord {
@@ -311,6 +318,7 @@ message JobBatchRecord {
   bool truncated = 8;
   repeated string tenantIds = 9;
   TenantFilter tenantFilter = 10;
+  bool isWithLease = 11;
 }
 
 message MessageRecord {
@@ -323,6 +331,7 @@ message MessageRecord {
   google.protobuf.Struct variables = 6;
   string tenantId = 7;
   int64 deadline = 8;
+  string businessId = 9;
 }
 
 message MessageSubscriptionRecord {
@@ -338,6 +347,11 @@ message MessageSubscriptionRecord {
   bool isInterrupting = 9;
   string tenantId = 10;
   int64 processDefinitionKey = 11;
+  string elementType = 12;
+  int64 rootProcessInstanceKey = 13;
+  string businessId = 14;
+  string elementId = 15;
+  int64 subscriptionKey = 16;
 }
 
 message MessageStartEventSubscriptionRecord {
@@ -352,6 +366,7 @@ message MessageStartEventSubscriptionRecord {
   int64 processInstanceKey = 8;
   google.protobuf.Struct variables = 9;
   string tenantId = 10;
+  string businessId = 11;
 }
 
 message TimerRecord {
@@ -365,6 +380,10 @@ message TimerRecord {
   int64 processInstanceKey = 6;
   int64 processDefinitionKey = 7;
   string tenantId = 8;
+  string elementType = 9;
+  int64 rootProcessInstanceKey = 10;
+  string bpmnProcessId = 11;
+  string elementId = 12;
 }
 
 message VariableRecord {
@@ -419,6 +438,7 @@ message ProcessInstanceRecord {
   repeated int64 processDefinitionPath = 16;
   int64 rootProcessInstanceKey = 17;
   repeated int32 callingElementPath = 18;
+  int64 resumeFromJobKey = 19;
 }
 
 message ProcessInstanceCreationRecord {
@@ -445,6 +465,7 @@ message ProcessInstanceCreationRecord {
   string businessId = 10;
   int64 rootProcessInstanceKey = 11;
   repeated ProcessInstanceCreationRuntimeInstruction runtimeInstructions = 12;
+  string versionTag = 13;
 }
 
 message ProcessMessageSubscriptionRecord {
@@ -462,6 +483,10 @@ message ProcessMessageSubscriptionRecord {
   string tenantId = 11;
   int64 processDefinitionKey = 12;
   int64 rootProcessInstanceKey = 13;
+  string elementType = 14;
+  string businessId = 15;
+  int64 subscriptionKey = 16;
+  bool isClosedForSuspend = 17;
 }
 
 message ProcessRecord {
@@ -571,6 +596,7 @@ message DecisionEvaluationRecord {
   repeated EvaluatedDecision evaluatedDecisions = 16;
   string tenantId = 17;
   int64 rootProcessInstanceKey = 18;
+  string businessId = 19;
 }
 
 message ProcessInstanceModificationRecord {
@@ -616,6 +642,7 @@ message CheckpointRecord {
   int64 checkpointPosition = 3;
   int64 firstLogPosition = 4;
   string checkpointType = 5;
+  string snapshotId = 6;
 }
 
 message SignalRecord {
@@ -633,6 +660,11 @@ message SignalSubscriptionRecord {
   string catchEventId = 5;
   int64 catchEventInstanceKey = 6;
   string tenantId = 7;
+  int64 elementInstanceKey = 8;
+  int64 processInstanceKey = 9;
+  int64 rootProcessInstanceKey = 10;
+  string bpmnElementType = 11;
+  string elementId = 12;
 }
 
 message FormRecord {
@@ -682,6 +714,7 @@ message UserTaskRecord {
   int32 priority = 22;
   repeated string tags = 23;
   int64 rootProcessInstanceKey = 24;
+  string businessId = 25;
 }
 
 message CompensationSubscriptionRecord {
@@ -738,6 +771,7 @@ message MessageCorrelationRecord {
   int64 messageKey = 4;
   int64 requestId = 5;
   int32 requestStreamId = 6;
+  string businessId = 7;
 }
 
 message ProcessInstanceBatchRecord {
@@ -944,6 +978,7 @@ message ClusterVariableRecord {
   string value = 3;
   string scope = 4;
   string tenantId = 5;
+  string kind = 6;
 }
 
 message GlobalListenerRecord {
@@ -989,6 +1024,7 @@ message ExpressionRecord {
   string resultValue = 4;
   string tenantId = 5;
   google.protobuf.Struct variables = 6;
+  int64 scopeKey = 7;
 }
 
 message ConditionalSubscriptionRecord {
@@ -1004,4 +1040,46 @@ message ConditionalSubscriptionRecord {
   int64 elementInstanceKey = 10;
   int64 processInstanceKey = 11;
   string tenantId = 12;
+  string elementType = 13;
+  string elementId = 14;
+}
+
+message MessageStartProcessInstanceRequestRecord {
+  RecordMetadata metadata = 1;
+  int64 messageKey = 2;
+  string messageName = 3;
+  string correlationKey = 4;
+  string businessId = 5;
+  int64 processDefinitionKey = 6;
+  string bpmnProcessId = 7;
+  string startEventId = 8;
+  int64 messageStartEventSubscriptionKey = 9;
+  google.protobuf.Struct variables = 10;
+  int64 processInstanceKey = 11;
+  int64 messageDeadline = 12;
+  int64 messageTtl = 13;
+  string tenantId = 14;
+}
+
+message MessageStartCorrelationKeyLockReleaseRecord {
+  message MessageStartLockReleaseHolder {
+    int64 processInstanceKey = 1;
+    string bpmnProcessId = 2;
+    string correlationKey = 3;
+    string tenantId = 4;
+  }
+
+  RecordMetadata metadata = 1;
+  int64 requestKey = 2;
+  repeated MessageStartLockReleaseHolder holders = 3;
+}
+
+message ProcessInstanceBusinessIdRecord {
+  RecordMetadata metadata = 1;
+  string businessId = 2;
+  int64 processInstanceKey = 3;
+  int64 rootProcessInstanceKey = 4;
+  string bpmnProcessId = 5;
+  int64 processDefinitionKey = 6;
+  string tenantId = 7;
 }

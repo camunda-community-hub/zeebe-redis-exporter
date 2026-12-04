@@ -262,6 +262,22 @@ namespace Io.Zeebe.Redis.Connect.Csharp
             return this;
         }
 
+        public ZeebeRedis AddMessageStartProcessInstanceRequestListener(Action<MessageStartProcessInstanceRequestRecord> listener)
+        {
+            var stream = MessageStartProcessInstanceRequestRecordConsumer.STREAM;
+            _streamPositions.Add(new StreamPosition(stream, ">"));
+            _consumer.Add(stream, new MessageStartProcessInstanceRequestRecordConsumer(listener));
+            return this;
+        }
+
+        public ZeebeRedis AddMessageStartCorrelationKeyLockReleaseListener(Action<MessageStartCorrelationKeyLockReleaseRecord> listener)
+        {
+            var stream = MessageStartCorrelationKeyLockReleaseRecordConsumer.STREAM;
+            _streamPositions.Add(new StreamPosition(stream, ">"));
+            _consumer.Add(stream, new MessageStartCorrelationKeyLockReleaseRecordConsumer(listener));
+            return this;
+        }
+
         public ZeebeRedis AddMessageSubscriptionListener(Action<MessageSubscriptionRecord> listener)
         {
             var stream = MessageSubscriptionRecordConsumer.STREAM;
@@ -315,6 +331,14 @@ namespace Io.Zeebe.Redis.Connect.Csharp
             var stream = ProcessInstanceBatchRecordConsumer.STREAM;
             _streamPositions.Add(new StreamPosition(stream, ">"));
             _consumer.Add(stream, new ProcessInstanceBatchRecordConsumer(listener));
+            return this;
+        }
+
+        public ZeebeRedis AddProcessInstanceBusinessIdListener(Action<ProcessInstanceBusinessIdRecord> listener)
+        {
+            var stream = ProcessInstanceBusinessIdRecordConsumer.STREAM;
+            _streamPositions.Add(new StreamPosition(stream, ">"));
+            _consumer.Add(stream, new ProcessInstanceBusinessIdRecordConsumer(listener));
             return this;
         }
 
