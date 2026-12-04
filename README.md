@@ -28,6 +28,7 @@ If you have any suggestions, please let us know - it's a community project.
 
 | Camunda Version | Exporter Version |
 |-----------------|------------------|
+| Camunda 8.10    | 8.10.0           |
 | Camunda 8.9     | 8.9.2            |
 | Camunda 8.8     | 3.0.1            |
 | Camunda 8.7     | 2.1.0            |
@@ -42,7 +43,7 @@ Add the Maven dependency to your `pom.xml`
 <dependency>
 	<groupId>io.zeebe.redis</groupId>
 	<artifactId>zeebe-redis-connector</artifactId>
-	<version>8.9.2</version>
+	<version>8.10.0</version>
 </dependency>
 ```
 
@@ -144,7 +145,7 @@ See [connector-csharp/README.md](https://github.com/camunda-community-hub/zeebe-
 A docker image is published to [GitHub Packages](https://github.com/camunda-community-hub/zeebe-redis-exporter/pkgs/container/camunda-with-redis-exporter) that is based on the unified Camunda image and includes the Redis exporter (the exporter is enabled by default).
 
 ```
-docker pull ghcr.io/camunda-community-hub/camunda-with-redis-exporter:8.9.13-8.9.2
+docker pull ghcr.io/camunda-community-hub/camunda-with-redis-exporter:8.10.13-8.10.0
 ```
 
 For a local setup, the repository contains a [docker-compose file](docker/docker-compose.yml). It starts a Zeebe broker with the Redis exporter.
@@ -169,7 +170,7 @@ networks:
 services:
   zeebe:
     container_name: camunda_broker
-    image: camunda/camunda:8.9.13
+    image: camunda/camunda:8.10.13
     environment:
       # Broker only
       - SPRING_PROFILES_ACTIVE=broker,standalone
@@ -186,7 +187,7 @@ services:
       - "26500:26500"
       - "9600:9600"
     volumes:
-      - ../exporter/target/zeebe-redis-exporter-8.9.2-jar-with-dependencies.jar:/usr/local/camunda/exporters/zeebe-redis-exporter.jar
+      - ../exporter/target/zeebe-redis-exporter-8.10.0-jar-with-dependencies.jar:/usr/local/camunda/exporters/zeebe-redis-exporter.jar
       - ./application.yaml:/usr/local/camunda/config/application.yaml
     networks:
       - camunda_network
@@ -211,12 +212,12 @@ services:
 1. Download the latest [Camunda distribution](https://github.com/camunda/camunda/releases) _(camunda-zeebe-%{VERSION}.tar.gz
    )_
 
-1. Download the latest [exporter JAR](https://github.com/camunda-community-hub/zeebe-redis-exporter/releases) (_zeebe-redis-exporter-8.9.2-jar-with-dependencies.jar_)
+1. Download the latest [exporter JAR](https://github.com/camunda-community-hub/zeebe-redis-exporter/releases) (_zeebe-redis-exporter-8.10.0-jar-with-dependencies.jar_)
 
 1. Copy the exporter JAR  into the broker folder `~/camunda-zeebe-%{VERSION}/exporters`.
 
     ```
-    cp exporter/target/zeebe-redis-exporter-8.9.2-jar-with-dependencies.jar ~/camunda-zeebe-%{VERSION}/exporters/
+    cp exporter/target/zeebe-redis-exporter-8.10.0-jar-with-dependencies.jar ~/camunda-zeebe-%{VERSION}/exporters/
     ```
 
 1. Add the exporter to the broker configuration`~/camunda-zeebe-%{VERSION}/config/application.yaml`:
@@ -227,7 +228,7 @@ services:
         exporters:
           redis:
             className: io.zeebe.redis.exporter.RedisExporter
-            jarPath: exporters/zeebe-redis-exporter-8.9.2-jar-with-dependencies.jar
+            jarPath: exporters/zeebe-redis-exporter-8.10.0-jar-with-dependencies.jar
     ```
 
 1. Set the environment variable `ZEEBE_REDIS_REMOTE_ADDRESS` to your Redis URL.
